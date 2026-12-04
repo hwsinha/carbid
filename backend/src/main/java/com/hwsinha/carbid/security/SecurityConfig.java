@@ -25,6 +25,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/scalar", "/scalar/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth->oauth
                         .jwt(jwt-> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

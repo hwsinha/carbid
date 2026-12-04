@@ -26,12 +26,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/groups")
 @RequiredArgsConstructor
-@Tag(name = "Groups", description = "Create, join and browse buying groups")
+@Tag(name = "Groups", description = "Create, join and browse groups")
 public class GroupController {
     private final GroupService groupService;
 
     @PostMapping
-    @Operation(summary = "Create a buy group (buyers only)")
+    @Operation(summary = "Create a group (buyers only)")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Buy group is created"),
             @ApiResponse(responseCode = "403", description = "Not a buyer"),
@@ -47,7 +47,7 @@ public class GroupController {
     }
 
     @PostMapping("/{groupId}/join")
-    @Operation(summary = "Join a buy group (buyerss only)")
+    @Operation(summary = "Join a group (buyers only)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Joined group"),
             @ApiResponse(responseCode = "404", description = "Car or the user is not available in database"),
@@ -63,7 +63,7 @@ public class GroupController {
     }
 
     @GetMapping
-    @Operation(summary = "List the buy groups filtering by city")
+    @Operation(summary = "List groups in a city (any logged-in user)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List is displayed")
     })
@@ -74,7 +74,7 @@ public class GroupController {
         return groupService.listGroups(city, status, pageable);
     }
 
-    @Operation(summary = "Details of a specific group")
+    @Operation(summary = "Get a group's details (any logged-in user)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Details shown"),
             @ApiResponse(responseCode = "404", description = "Group is not available in database")
@@ -86,7 +86,7 @@ public class GroupController {
     }
 
     @GetMapping("/mine")
-    @Operation(summary = "List a buyer's joined groups (buyers only)")
+    @Operation(summary = "List my joined groups (buyers only)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Details shown"),
             @ApiResponse(responseCode = "403", description = "Not a buyer")
