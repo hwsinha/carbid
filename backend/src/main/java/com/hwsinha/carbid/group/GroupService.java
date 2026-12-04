@@ -100,7 +100,7 @@ public class GroupService {
 
     @Transactional(readOnly = true)
     public GroupDetailResponse getGroup(Long id) {
-        BuyGroup group=groupRepository.findByIdForUpdate(id)
+        BuyGroup group=groupRepository.findById(id)
                 .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
         Car car=group.getCar();
         long memberCount=memberRepository.countByGroupId(group.getId());
