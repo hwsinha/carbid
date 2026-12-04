@@ -1,35 +1,62 @@
-# carbid
+# CarBid
 
-   ![CI](https://github.com/hwsinha/carbid/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/hwsinha/carbid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hwsinha/carbid/actions/workflows/ci.yml)
 
-Backend for a group car-buying platform. Buyers form a group for the same car in their city,
-dealers bid in a reverse auction, and the lowest bid wins.
+Backend for a group car-buying platform where buyers form groups for the same car in their city and dealers compete through reverse auctions. The lowest bid wins.
 
-**Live API docs:** https://carbid-jhga.onrender.com/swagger-ui.html 
-<br>
-The free host sleeps when idle, so the first request can take about a minute.
+**Live API Docs:** [Scalar](https://carbid-jhga.onrender.com/scalar)
 
-## What it does
-- Buyers register, create or join groups, and browse groups in their city
-- A group moves OPEN -> BIDDING when enough buyers join
-- Dealers (created by an admin) place strictly lower bids; the lowest wins when bidding ends
-- A scheduled job expires groups and locks the winning bid
+*Note: The free Render instance sleeps when idle, so the first request may take about a minute.*
 
-## Tech
-Java 25, Spring Boot 4, Spring Security (JWT, role-based access), Spring Data JPA,
-PostgreSQL (Supabase), Flyway, Docker, OpenAPI/Swagger, deployed on Render
+## How it works
 
-## Try it
-1. Open the Swagger link above
-2. Register a buyer with `POST /auth/register`, then log in with `POST /auth/login`
-3. Click Authorize and paste the token
-4. Browse groups with `GET /api/groups?city=Mumbai`
+1. Buyers create or join a group for a car in their city.
+2. Once the minimum member count is reached, the group enters BIDDING.
+3. Dealers place progressively lower bids.
+4. When bidding ends, the lowest bid wins. Groups without bids expire.
+
+## Tech Stack
+
+Java 25 · Spring Boot 4 · Spring Security · JWT · Spring Data JPA · PostgreSQL · Flyway · JUnit 5 · Mockito · OpenAPI · Scalar · Docker · GitHub Actions · Render
+
+## Key Design Decisions
+
+- **Concurrency:** Pessimistic row locking for group operations, with optimistic locking through entity versioning.
+- **Append-only bids:** Preserves complete bidding history and auditability.
+- **Security:** Short-lived JWTs and role-based authorization. Roles are never accepted from client input.
+- **Query optimization:** Reduced a paginated endpoint from 13 queries to 3 using entity graphs and a grouped count query.
+
+More details in [Design Decisions](docs/decisions.md).
+
+## Documentation
+
+- [Database Design](docs/er-diagram.md)
+- [Group Lifecycle](docs/lifecycle.md)
+- [Design Decisions](docs/decisions.md)
+
+## Run Locally
+
+```bash
+cp .env.example .env
+```
+
+Configure the environment variables, then run:
+
+```bash
+docker build -t carbid-backend ./backend
+docker run --env-file .env -p 8080:8080 carbid-backend
+```
 
 ## Status
-In progress: automated tests, CI, and fuller documentation.
 
-## Run locally
-See `.env.example` for the required environment variables, then:
-`docker build -t carbid-backend ./backend` and
-`docker run --env-file .env -p 8080:8080 carbid-backend`
+**Implemented:** Authentication, authorization, groups, bidding, scheduler, Flyway migrations, Docker, deployment, API documentation, unit tests and CI.
 
+**Planned:** Database-backed integration tests, car catalogue endpoint.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+---
+
+**Developed by [Harshwardhan Sinha](https://github.com/hwsinha)**
